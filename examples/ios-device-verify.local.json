@@ -1,0 +1,17 @@
+{
+  "deviceName": "My iPhone",
+  "udid": "00000000-0000000000000000",
+  "destination": "My iPhone",
+  "evidence": {
+    "mode": "video+logs",
+    "root": "~/Documents/evidence/my-app",
+    "maxBytes": 10000000
+  },
+  "controlCenter": {
+    "open": [1080, 10, 1080, 1100],
+    "airplane": [236, 574],
+    "close": [585, 2100],
+    "airplaneArea": [170, 560, 24, 24],
+    "wifiArea": [170, 765, 24, 24]
+  }
+}

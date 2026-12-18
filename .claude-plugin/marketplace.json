@@ -1,0 +1,13 @@
+{
+  "name": "ios-device-verify",
+  "owner": { "name": "Gabriel Campos" },
+  "metadata": { "description": "Verify iOS changes on a real device from Claude Code." },
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official", "swift-device-use"],
+  "plugins": [
+    {
+      "name": "ios-device-verify",
+      "source": "./",
+      "description": "Verify finished iOS changes on a real, cable-connected iPhone or iPad, with optional evidence videos."
+    }
+  ]
+}
