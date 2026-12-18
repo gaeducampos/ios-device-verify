@@ -1,0 +1,54 @@
+# Deliberately awkward: no configuration is called Debug, the Dev build has its own bundle id,
+# two schemes run the app, one scheme runs nothing, and FixtureKit is a synced folder.
+name: Fixture
+options:
+  deploymentTarget:
+    iOS: "17.0"
+configs:
+  Dev: debug
+  Release: release
+settings:
+  base:
+    DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  Fixture:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - target: FixtureKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.fixture.xcodegen
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      configs:
+        Dev:
+          PRODUCT_BUNDLE_IDENTIFIER: com.example.fixture.xcodegen.dev
+  FixtureKit:
+    type: framework
+    platform: iOS
+    sources:
+      - path: Kit
+        type: syncedFolder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.fixture.xcodegen.kit
+schemes:
+  Fixture Dev:
+    build:
+      targets:
+        Fixture: all
+    run:
+      config: Dev
+  Fixture Release:
+    build:
+      targets:
+        Fixture: all
+    run:
+      config: Release
+  FixtureKit:
+    build:
+      targets:
+        FixtureKit: all
