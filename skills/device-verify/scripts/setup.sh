@@ -25,6 +25,8 @@ if command -v device-use >/dev/null; then
   if at_least "${version:-0}" "$MIN_DEVICE_USE"; then ok "device-use $version"; else fail "device-use $MIN_DEVICE_USE or later is needed (found: ${version:-unknown}). Run: brew upgrade device-use"; fi
 else fail "device-use is not installed. Run: brew install mx-iris/tap/device-use (or build it from https://github.com/Mx-Iris/swift-device-use)"; fi
 
+python3 "$HERE/project.py" check || bad=1
+
 if ! python3 "$HERE/config.py" get bundleId >/dev/null 2>"$BIN/.config-error"; then
   fail "$(sed 's/^BLOCKED: //' "$BIN/.config-error")"
 else

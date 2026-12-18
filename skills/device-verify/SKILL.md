@@ -20,6 +20,7 @@ metadata:
 | `device-use`, through `python3 $S/device.py step` | one touch, swipe, key or text entry, with a screenshot after it |
 | `python3 $S/device.py start` / `stop` | screen recording with sound |
 | `python3 $S/render.py` | removes private values from the logs, builds and compresses the video |
+| `python3 $S/project.py workspace` | the workspace or project to open in Xcode; `check` is the generated-project gate that `setup.sh` runs |
 | `python3 $S/config.py get <key>` | one value of the project's settings (`scheme`, `destination`, `notes`…) |
 
 Scenarios are whatever the change needs. Anything a person could do on the device by hand is available through `device.py step`: the app, system screens, Control Center, Settings, other apps, deep links. This skill prescribes no fixed flows.
@@ -40,7 +41,7 @@ Show the scenario list once, ask how this run should be kept (no evidence, video
 ### 2. Verify
 
 1. Save the output of `python3 $S/device.py fingerprint`.
-2. Select the settings' `scheme` and `destination` in Xcode, then `RunProject`. Keep its `launchSessionReference`. A build error ends the run: report it.
+2. `XcodeOpenWorkspace` with the path `python3 $S/project.py workspace` prints, and pass the identifier it returns to every Xcode call. Select the settings' `scheme` and `destination`, then `RunProject`. Keep its `launchSessionReference`. A build error ends the run: report it.
 3. Run each scenario step by step, per `rules/run-check-every-screenshot.md` and `rules/run-device-state.md`:
    `python3 $S/device.py step $RUN "<what it does>" -- tap 400 2400`
 4. Read the scenario's logs with `GetConsoleOutput` (`references/xcode-logs.md`) and compare them with the expected lines and the step times in `$RUN/steps.json`.
@@ -99,6 +100,9 @@ Apply every rule; `rules/index.md` lists them by section. Each file states the r
 | Error | Cause | What to do |
 |---|---|---|
 | `BLOCKED: this project is not set up yet` | no settings file for this project | run `/ios-device-verify:setup` |
+| `FAIL  … is not generated`, `… changed after the … project was generated`, `… is not in the generated … project` | a Tuist or XcodeGen project is missing or older than its manifest or its files | relay the line; run the generate command it names only when the developer agrees, then the check again |
+| `FAIL  several generated projects are below …` | the repository holds more than one app | run `/ios-device-verify:setup` to record the `workspace` |
+| `FAIL  the scheme '…' now installs …, but the settings say …` | the scheme's configuration or bundle id changed since setup | run `/ios-device-verify:setup` |
 | `FAIL  device not ready` | cable, lock, trust, or `device-use` not seeing physical devices | relay the line; if the device is connected and unlocked, see `references/device-use.md`, "Device not listed as ready" |
 | "Tapped", but the screenshot is unchanged | `device-use` lost its connection | `device-use daemon stop`, retry the step once, then Blocked |
 | `No unfiltered GetConsoleOutput result for launch …` | the log call was filtered, or made in another session | call it again with `tailLimit: 5000` and no filters, or pass `--console <file>` |
