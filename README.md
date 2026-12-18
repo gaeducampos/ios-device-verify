@@ -56,11 +56,30 @@ If adding a marketplace fails with "Could not read from remote repository", your
 
 ## Set up a project
 
-Run `/ios-device-verify:setup` once in the project. It finds the app's bundle id and scheme and asks which device to use. That is all it stores.
+Run `/ios-device-verify:setup` once in the project. It finds the workspace, the app's scheme and bundle id, and asks which device to use. That is all it stores.
+
+**Tuist and XcodeGen projects work too.** Before every run the plugin checks that the generated project exists and is not older than its manifest or its source files, and stops with the generate command when it is. It never generates on its own.
 
 **The plugin adds nothing to your repository.** Settings are saved in `~/.config/ios-device-verify/projects/`, one file per project, so there is no file to commit and no ignore rule to add. [`settings.json`](skills/device-verify/assets/templates/settings.json) shows every key.
 
-A team that wants to share the app part (bundle id, scheme, log filters) can commit an optional `.claude/ios-device-verify.json`; personal settings still win.
+A team that wants to share the app part (workspace, bundle id, scheme, log filters) can commit an optional `.claude/ios-device-verify.json`; personal settings still win.
+
+## Project layouts
+
+The plugin needs two things from a project: a workspace (or project) to open in Xcode and a scheme that runs the app. Setup records both, so how the project is built up matters only in the cases below.
+
+| Your project | What the plugin does | What you do |
+|---|---|---|
+| An `.xcodeproj` or `.xcworkspace` committed at the root | finds it | nothing |
+| Tuist or XcodeGen | checks before every run that the generated project exists and is current | generate when it says so; it never generates for you |
+| Generated through your own script (`make`, `mise`, environment variables) | names the plain `tuist` or `xcodegen` command | run your own command instead |
+| The project is in a subfolder, or the repository has several | asks at setup which workspace runs the app | answer once |
+| Several apps in one workspace | lists the schemes that run an app, with their configuration | pick one. One app is remembered per repository; run setup again to switch |
+| Configurations with any names (`Dev`, `Staging`…) | reads the one the scheme runs, and its bundle id | nothing |
+| The bundle id is changed by a build script or a shell variable | cannot see that | correct `bundleId` in the settings file by hand |
+| Tuist with cached binaries | not tested | generate the modules you changed from source |
+
+Not supported: a repository with no scheme that runs an iOS app (a Swift package on its own), and simulators.
 
 ## Use
 
@@ -82,6 +101,8 @@ skills/device-verify/
   assets/templates/           an example settings file
 skills/setup/SKILL.md         first-time setup for a project
 scripts/audit.py              the structural check CI runs
+fixtures/                     a Tuist and an XcodeGen app for testing the plugin itself
+tests/generated-projects.sh   runs the generated-project check against both fixtures
 ```
 
 | Rule | What it enforces |
