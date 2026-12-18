@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Verify iOS changes on a real device from Claude Code.",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "allowCrossMarketplaceDependenciesOn": [
     "claude-plugins-official",
@@ -16,7 +16,7 @@
       "name": "ios-device-verify",
       "source": "./",
       "description": "Verify finished iOS changes on a real, cable-connected iPhone or iPad, with optional evidence videos.",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "category": "testing",
       "keywords": [
         "ios",
