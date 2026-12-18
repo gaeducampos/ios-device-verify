@@ -61,6 +61,8 @@ Run `/ios-device-verify:setup` in the project. It writes two files:
 - `.claude/ios-device-verify.json`, the app profile (bundle id, scheme, which log lines to show). Commit it so the team shares it.
 - `.claude/ios-device-verify.local.json`, your device and evidence settings. Keep it out of git.
 
+The setup skill asks you for the evidence mode and the folder evidence is saved in; nothing is written to a folder you did not choose.
+
 [`examples/`](examples) has a filled copy of each. Offline scenarios also need a one-time Control Center calibration, which the setup skill walks through.
 
 ## Use

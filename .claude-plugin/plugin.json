@@ -1,6 +1,6 @@
 {
   "name": "ios-device-verify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Verify finished iOS changes on a real, cable-connected iPhone or iPad: Claude builds and runs the app from Xcode, drives the device through each scenario, checks screens and logs, and can record a compressed evidence video with the logs beside the screen.",
   "author": {
     "name": "Gabriel Campos"

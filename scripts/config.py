@@ -49,9 +49,10 @@ def load():
         if not config.get(key):
             die(f"'{key}' is not set. Run /{NAME}:setup")
     evidence = {**DEFAULT_EVIDENCE, **config.get("evidence", {})}
-    evidence.setdefault("root", f"~/Documents/evidence/{root.name}")
     if evidence["mode"] not in MODES:
         die(f"evidence.mode must be one of {', '.join(MODES)}")
+    if evidence["mode"] != "off" and not evidence.get("root"):
+        die(f"evidence.root is not set in .claude/{NAME}.local.json. The developer chooses where evidence goes: run /{NAME}:setup")
     config["evidence"] = evidence
     return config
 

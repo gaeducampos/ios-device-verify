@@ -187,6 +187,8 @@ def main():
     mode = options.mode or evidence["mode"]
     if mode == "off":
         sys.exit("Evidence is off (evidence.mode in the personal file). Pass --mode video or --mode video+logs to render anyway")
+    if not evidence.get("root"):
+        sys.exit("evidence.root is not set in the personal file. The developer chooses where evidence goes: run /ios-device-verify:setup")
     with_logs = mode == "video+logs"
     if with_logs and not (options.launch or options.console):
         sys.exit("video+logs needs the log: pass --launch <launchSessionReference> or --console <file>")

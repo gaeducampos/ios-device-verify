@@ -31,10 +31,10 @@ Personal. After writing it, check `git check-ignore` on it; if it is not ignored
 
 1. `device-use devices` lists connected devices. With more than one, ask which. Record its `udid` and `deviceName` (a distinctive part of the name is enough; the recorder matches on it).
 2. `destination`: the device's name as `XcodeListRunDestinations` shows it.
-3. `evidence`: ask once.
+3. `evidence`: the developer decides each value; ask, and write only what they answer. When the file already has these values, show them and ask whether to keep them.
    - `mode`: `off` (verify and report only), `video` (device and action labels) or `video+logs` (adds the log panel and a text log).
-   - `root`: where evidence goes; default `~/Documents/evidence/<project folder>`.
-   - `maxBytes`: size limit of a video; default 10000000, which fits most ticket and pull-request attachments.
+   - `root`: the folder evidence is saved in, required unless the mode is `off`. It has no default. Offer `~/Documents/evidence/<project folder>` as one option and let them name any other folder.
+   - `maxBytes`: size limit of a video. Offer 10000000, which fits most ticket and pull-request attachments.
 
 ## 3. Control Center calibration: only for offline scenarios
 
