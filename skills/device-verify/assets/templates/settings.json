@@ -2,6 +2,7 @@
   "deviceName": "My iPhone",
   "udid": "00000000-0000000000000000",
   "destination": "My iPhone",
+  "workspace": "MyApp.xcworkspace",
   "appName": "My App",
   "bundleId": "com.example.myapp",
   "scheme": "MyApp",

@@ -46,14 +46,23 @@ def read(path):
         die(f"{path} is not valid JSON: {error}")
 
 
+def peek():
+    """The settings that exist so far, for checks that run before setup has finished."""
+    root = project_root()
+    found = {}
+    for path in (root / ".claude" / f"{NAME}.json", personal_file(root)):
+        if path.exists():
+            found.update(read(path))
+    return found
+
+
 def load():
     """Returns the optional shared profile and the personal file as one dictionary; personal values win."""
     root = project_root()
-    shared, personal = root / ".claude" / f"{NAME}.json", personal_file(root)
+    personal = personal_file(root)
     if not personal.exists():
         die(f"this project is not set up yet ({personal} is missing). Run /{NAME}:setup")
-    config = read(shared) if shared.exists() else {}
-    config.update(read(personal))
+    config = peek()
     config["root"] = str(root)
     for key in ("bundleId", "udid", "deviceName"):
         if not config.get(key):
