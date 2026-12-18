@@ -16,3 +16,20 @@ jobs:
         run: |
           python3 -m py_compile skills/device-verify/scripts/*.py
           bash -n skills/device-verify/scripts/setup.sh
+          bash -n tests/generated-projects.sh
+
+  generated-projects:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tuist and XcodeGen
+        run: |
+          brew tap tuist/tuist
+          brew install --formula tuist xcodegen
+      - name: Tool versions
+        run: |
+          xcodebuild -version
+          tuist version
+          xcodegen --version
+      - name: Tuist and XcodeGen fixtures
+        run: bash tests/generated-projects.sh
