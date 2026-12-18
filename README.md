@@ -37,15 +37,20 @@ Both plugins are declared as dependencies, so this plugin does not load without 
 brew install mx-iris/tap/device-use
 ```
 
-Then, in a Claude Code session:
+Then, in a Claude Code session, add the three marketplaces and install the two plugins this one needs:
 
 ```text
+/plugin marketplace add anthropics/claude-plugins-official
 /plugin marketplace add Mx-Iris/swift-device-use
 /plugin marketplace add gaeducampos/ios-device-verify
+/plugin install xcode@claude-plugins-official
+/plugin install device-use@swift-device-use
 /plugin install ios-device-verify@ios-device-verify
 ```
 
-Add the `swift-device-use` marketplace first: Claude Code installs a dependency only from a marketplace you have already added.
+Skip a line for anything you already have. Apple's Xcode plugin installs by running `xcrun agent plugin path` on your Mac; Claude Code shows that command and asks you to accept it once.
+
+Install the two dependencies before this plugin. Claude Code installs a dependency only from a marketplace you have already added, and never accepts the Xcode plugin's install command for you. If `/plugin` shows `ios-device-verify` as "failed to load", the message names the dependency that is missing; install it and run `/reload-plugins`.
 
 If adding a marketplace fails with "Could not read from remote repository", your Mac has no SSH key set up for GitHub. Use the full address instead: `/plugin marketplace add https://github.com/Mx-Iris/swift-device-use.git` and `/plugin marketplace add https://github.com/gaeducampos/ios-device-verify.git`.
 
