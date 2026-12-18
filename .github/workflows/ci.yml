@@ -25,6 +25,7 @@ jobs:
       - name: Install Tuist and XcodeGen
         run: |
           brew tap tuist/tuist
+          brew trust tuist/tuist
           brew install --formula tuist xcodegen
       - name: Tool versions
         run: |
