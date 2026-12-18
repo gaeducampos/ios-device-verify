@@ -20,7 +20,7 @@ metadata:
 | `device-use`, through `python3 $S/device.py step` | one touch, swipe, key or text entry, with a screenshot after it |
 | `python3 $S/device.py start` / `stop` | screen recording with sound |
 | `python3 $S/render.py` | removes private values from the logs, builds and compresses the video |
-| `python3 $S/config.py get <key>` | one value of the project's settings (`scheme`, `destination`, `evidence.mode`, `notes`…) |
+| `python3 $S/config.py get <key>` | one value of the project's settings (`scheme`, `destination`, `notes`…) |
 
 Scenarios are whatever the change needs. Anything a person could do on the device by hand is available through `device.py step`: the app, system screens, Control Center, Settings, other apps, deep links. This skill prescribes no fixed flows.
 
@@ -35,7 +35,7 @@ Scenarios are whatever the change needs. Anything a person could do on the devic
 
 ### 1. Approve
 
-Show the scenario list once and wait, per `rules/pre-scenario-approval.md`. Approval covers the verify and record phases.
+Show the scenario list once, ask how this run should be kept (no evidence, video, or video with logs, and in which folder), and wait, per `rules/pre-scenario-approval.md`. Approval covers the verify and record phases.
 
 ### 2. Verify
 
@@ -46,11 +46,11 @@ Show the scenario list once and wait, per `rules/pre-scenario-approval.md`. Appr
 4. Read the scenario's logs with `GetConsoleOutput` (`references/xcode-logs.md`) and compare them with the expected lines and the step times in `$RUN/steps.json`.
 5. Give each scenario one result, per `rules/out-results.md`.
 
-**Gate:** finish every scenario. If any is Fail or Blocked, or the evidence mode is `off`, go to Finish.
+**Gate:** finish every scenario. If any is Fail or Blocked, or the developer wanted no evidence, go to Finish.
 
 ### 3. Record
 
-Only when every scenario passed and evidence is on. Follow `rules/out-evidence.md` exactly; its order matters.
+Only when every scenario passed and the developer asked for evidence of this run. Follow `rules/out-evidence.md` exactly; its order matters.
 
 ### 4. Finish: always, also after a failure
 
@@ -86,7 +86,7 @@ Apply every rule; `rules/index.md` lists them by section. Each file states the r
 
 **Trigger.** "Verify DES-123 on my iPhone." Start at Prepare: run the gates, write scenarios from the diff and the ticket, show the list and wait.
 
-**Trigger.** "Record evidence of the new download button." Same flow; recording still happens only after every scenario passes.
+**Trigger.** "Record evidence of the new download button." Same flow; the request already says evidence is wanted, so ask only which kind and where. Recording still happens only after every scenario passes.
 
 **Not a trigger.** "I finished the download button." Finishing a change never starts a device run. Say that device verification is available.
 

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Turns one recorded run into evidence: a compressed video of the device with the current action, and optionally its logs.
 
-  render.py <run> --ref <ticket id or short name> --name <scenario> [--mode video|video+logs]
-            [--launch <launchSessionReference> | --console <file>] [--from-launch] [--focus <name>]
+  render.py <run> --ref <ticket id or short name> --name <scenario> --mode video|video+logs --out <folder>
+            [--max-mb 10] [--launch <launchSessionReference> | --console <file>] [--from-launch] [--focus <name>]
 
---mode defaults to evidence.mode in the project's settings (config.py path).
+The developer chooses --mode and --out for each verification run; nothing about evidence is a saved setting.
 video        the device and the action labels. Needs no log.
 video+logs   adds a panel with the app's log lines beside the device, and saves the full log as text.
              The log is the last unfiltered GetConsoleOutput result for --launch, read from this project's
              Claude Code session transcripts, or the same JSON passed with --console.
 --focus shows one diagnostic log format from the profile (logs.focus.<name>) in detail: lines that repeat all the
 time are pinned with a counter and only the others scroll. The .logs.txt file always has every line.
-Writes <name>.compressed.mp4, .steps.txt and, with logs, .logs.txt to <evidence root>/<ref>/.
+Writes <name>.compressed.mp4, .steps.txt and, with logs, .logs.txt to <out>/<ref>/, and remembers <out>
+so the next run can offer it again.
 """
 import argparse, collections, datetime, json, os, pathlib, re, shutil, subprocess, sys
 
@@ -173,7 +174,9 @@ def duration(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("run", type=pathlib.Path)
-    parser.add_argument("--mode", choices=["video", "video+logs"])
+    parser.add_argument("--mode", choices=["video", "video+logs"], required=True)
+    parser.add_argument("--out", type=pathlib.Path, required=True)
+    parser.add_argument("--max-mb", type=float, default=10)
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--launch")
     source.add_argument("--console", type=pathlib.Path)
@@ -183,12 +186,7 @@ def main():
     parser.add_argument("--focus")
     options = parser.parse_args()
     config = settings.load()
-    evidence, logs = config["evidence"], config.get("logs", {})
-    mode = options.mode or evidence["mode"]
-    if mode == "off":
-        sys.exit("Evidence is off (evidence.mode in the project's settings). Pass --mode video or --mode video+logs to render anyway")
-    if not evidence.get("root"):
-        sys.exit("evidence.root is not set in the project's settings. The developer chooses where evidence goes: run /ios-device-verify:setup")
+    logs, mode = config.get("logs", {}), options.mode
     with_logs = mode == "video+logs"
     if with_logs and not (options.launch or options.console):
         sys.exit("video+logs needs the log: pass --launch <launchSessionReference> or --console <file>")
@@ -197,7 +195,7 @@ def main():
     for value in (options.ref, options.name):
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*", value):
             sys.exit(f"'{value}' must use only letters, digits and dashes")
-    limit = int(evidence["maxBytes"])
+    limit = int(options.max_mb * 1e6)
     target = int(limit * 0.9)
     run, recording = options.run, options.run / "recording.mov"
     start = json.loads((run / "recording.json").read_text())["start"]
@@ -241,7 +239,7 @@ def main():
             break
         bitrate = int(bitrate * target / size * 0.95)
 
-    folder = pathlib.Path(evidence["root"]).expanduser() / options.ref
+    folder = options.out.expanduser() / options.ref
     folder.mkdir(parents=True, exist_ok=True)
     name = free_name(folder, options.name)
     video, text, actions = (folder / f"{name}{e}" for e in (".compressed.mp4", ".logs.txt", ".steps.txt"))
@@ -255,6 +253,7 @@ def main():
         sys.exit(f"{video} is missing or over {megabytes:.0f} MB")
     print(f"{recording.stat().st_size / 1e6:.1f} MB -> {size / 1e6:.1f} MB, {end - begin:.0f} s")
     print("\n".join(str(path) for path in written))
+    settings.remember("lastEvidenceFolder", str(options.out))
 
 
 main()

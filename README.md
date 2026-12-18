@@ -12,11 +12,11 @@ Ask Claude to "verify this on my iPhone" and it will:
 
 Scenarios are not limited to the app: Claude can use anything on the device a person could reach by hand, such as Control Center for a real offline test, Settings, or a deep link.
 
-## Evidence modes
+## Evidence, chosen per run
 
 | Mode | What you get |
 |---|---|
-| `off` | verification and the report only |
+| none | verification and the report only |
 | `video` | the device screen with the current action as a label |
 | `video+logs` | the same, with the app's live log lines beside the screen, plus the full log as a text file |
 
@@ -56,7 +56,7 @@ If adding a marketplace fails with "Could not read from remote repository", your
 
 ## Set up a project
 
-Run `/ios-device-verify:setup` in the project. It finds the app's bundle id and scheme, then asks you which device to use, whether you want evidence, and where to save it. Nothing has a default you did not choose.
+Run `/ios-device-verify:setup` once in the project. It finds the app's bundle id and scheme and asks which device to use. That is all it stores.
 
 **The plugin adds nothing to your repository.** Settings are saved in `~/.config/ios-device-verify/projects/`, one file per project, so there is no file to commit and no ignore rule to add. [`settings.json`](skills/device-verify/assets/templates/settings.json) shows every key.
 
@@ -68,7 +68,7 @@ A team that wants to share the app part (bundle id, scheme, log filters) can com
 /ios-device-verify:verify PROJ-123 the new download button
 ```
 
-Add `off`, `video` or `video+logs` to choose the evidence mode for one run. You can also just ask Claude to verify the change on the device. It never starts on its own after a code change.
+Every run asks, together with the scenario list, whether to keep evidence of it (none, video, or video with logs) and in which folder. It offers the folder you chose last time and never picks one for you. You can also just ask Claude to verify the change on the device. It never starts on its own after a code change.
 
 ## What's inside
 
@@ -87,7 +87,7 @@ scripts/audit.py              the structural check CI runs
 | Rule | What it enforces |
 |---|---|
 | `pre-setup-gates` | tools, device and settings are checked first; a failed check stops the run |
-| `pre-scenario-approval` | you see the scenario list once and approve it before the device is touched |
+| `pre-scenario-approval` | you see the scenario list once, choose how to keep the run, and approve before the device is touched |
 | `run-check-every-screenshot` | every step is confirmed on a screenshot; "Tapped" proves nothing |
 | `run-device-state` | device changes are confirmed where they show, and put back at the end |
 | `out-results` | Pass, Fail or Blocked, each with its proof |

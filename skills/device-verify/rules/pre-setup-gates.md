@@ -10,7 +10,6 @@ tags: [preflight, tools, device]
 
 - Relay each `FAIL` line to the developer as written: it says what to do.
 - "This project is not set up yet" means run `/ios-device-verify:setup`, then the check again.
-- Then read the evidence mode: `python3 $S/config.py get evidence.mode` gives `off`, `video` or `video+logs`. A mode the developer names in the request wins for this run.
 
 **Incorrect:**
 

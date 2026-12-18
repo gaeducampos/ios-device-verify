@@ -8,19 +8,21 @@
 
 ## Renderer
 
-`python3 $S/render.py $RUN --ref <reference> --name <scenario> [options]`
+`python3 $S/render.py $RUN --ref <reference> --name <scenario> --mode <mode> --out <folder> [options]`
 
 | Option | Use |
 |---|---|
-| `--mode video` / `--mode video+logs` | overrides the settings' `evidence.mode` for this render |
+| `--mode video` / `--mode video+logs` | what the developer chose for this run |
+| `--out <folder>` | the folder the developer chose for this run; remembered as `lastEvidenceFolder` so the next run can offer it |
+| `--max-mb <n>` | size limit of the video, 10 unless the developer asks for another |
 | `--launch <launchSessionReference>` | `video+logs`: takes the log from this session's last unfiltered `GetConsoleOutput` result for that launch |
 | `--console <file>` | `video+logs`: takes the log from a file holding that JSON result |
 | `--from-launch` | starts the video at the launch and labels it, for scenarios about the launch itself |
 | `--focus <name>` | shows one of the settings' `logs.focus` formats in detail: lines that repeat all the time are pinned with a counter and only the others scroll |
 
-Output, in `<evidence root>/<reference>/`:
+Output, in `<folder>/<reference>/`:
 
-- `<scenario>.compressed.mp4`: under `evidence.maxBytes`. In `video` mode it shows the device and the current action; in `video+logs` the log lines the settings keep run beside it.
+- `<scenario>.compressed.mp4`: under the size limit. In `video` mode it shows the device and the current action; in `video+logs` the log lines the settings keep run beside it.
 - `<scenario>.steps.txt`: every step with its time.
 - `<scenario>.logs.txt` (`video+logs` only): the full log.
 

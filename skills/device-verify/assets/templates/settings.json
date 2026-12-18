@@ -2,11 +2,6 @@
   "deviceName": "My iPhone",
   "udid": "00000000-0000000000000000",
   "destination": "My iPhone",
-  "evidence": {
-    "mode": "video+logs",
-    "root": "~/Documents/evidence/my-app",
-    "maxBytes": 10000000
-  },
   "appName": "My App",
   "bundleId": "com.example.myapp",
   "scheme": "MyApp",

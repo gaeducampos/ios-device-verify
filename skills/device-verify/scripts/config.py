@@ -2,7 +2,7 @@
 
 Settings live outside the project, so the plugin adds no files to a repository:
 
-  ~/.config/ios-device-verify/projects/<project>.json   everything: the app, the device, evidence
+  ~/.config/ios-device-verify/projects/<project>.json   the app and the device
 
 A team that wants to share the app part can commit .claude/ios-device-verify.json in the project.
 It is optional and read first; values in the personal file win.
@@ -16,7 +16,6 @@ import json, os, pathlib, re, subprocess, sys
 NAME = "ios-device-verify"
 HOME = pathlib.Path(os.environ.get("IOS_DEVICE_VERIFY_HOME", "~/.config/ios-device-verify")).expanduser()
 BIN = pathlib.Path(os.environ.get("IOS_DEVICE_VERIFY_BIN", "~/Library/Caches/ios-device-verify/bin")).expanduser()
-MODES = ("off", "video", "video+logs")
 
 
 def die(message):
@@ -59,13 +58,15 @@ def load():
     for key in ("bundleId", "udid", "deviceName"):
         if not config.get(key):
             die(f"'{key}' is not set in {personal}. Run /{NAME}:setup")
-    evidence = {"mode": "off", "maxBytes": 10_000_000, **config.get("evidence", {})}
-    if evidence["mode"] not in MODES:
-        die(f"evidence.mode must be one of {', '.join(MODES)}")
-    if evidence["mode"] != "off" and not evidence.get("root"):
-        die(f"evidence.root is not set in {personal}. The developer chooses where evidence goes: run /{NAME}:setup")
-    config["evidence"] = evidence
     return config
+
+
+def remember(key, value):
+    """Saves one value in the personal file, such as the evidence folder the developer chose last."""
+    personal = personal_file(project_root())
+    saved = read(personal)
+    saved[key] = value
+    personal.write_text(json.dumps(saved, indent=2, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

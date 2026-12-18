@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Evidence is no longer a saved setting. Every verification run asks whether to keep evidence (none, video, video with logs) and in which folder, offering the folder chosen last time. Setup stores only the app and the device.
+- `render.py` takes `--mode` and `--out` on every call, and `--max-mb` for the size limit.
+
 ## 0.3.1
 
 - The command is now `/ios-device-verify:verify`, so the command and the `device-verify` skill no longer look like two different things.

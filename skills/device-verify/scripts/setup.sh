@@ -28,7 +28,7 @@ else fail "device-use is not installed. Run: brew install mx-iris/tap/device-use
 if ! python3 "$HERE/config.py" get bundleId >/dev/null 2>"$BIN/.config-error"; then
   fail "$(sed 's/^BLOCKED: //' "$BIN/.config-error")"
 else
-  udid=$(value udid); ok "project $(value root), app $(value bundleId), evidence $(value evidence.mode)"
+  udid=$(value udid); ok "project $(value root), app $(value bundleId)"
   if command -v device-use >/dev/null; then
     line=$(device-use devices 2>&1 | grep "$udid")
     case "$line" in ready*) ok "$(value deviceName) ready" ;; *) fail "device not ready: ${line:-$udid is not listed}. Connect the cable, unlock it and trust this Mac" ;; esac
