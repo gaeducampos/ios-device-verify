@@ -3,11 +3,10 @@
 
   device.py start  <run>                              start recording, then reconnect device-use
   device.py step   <run> "<label>" [--setup] -- <device-use arguments>
-  device.py offline|online <run> [--setup]            airplane mode, through Control Center, verified
   device.py stop   <run>                              stop the recording started by `start`
   device.py fingerprint                               commit + hash of local changes, to prove the code is unchanged
 """
-import hashlib, json, os, pathlib, signal, struct, subprocess, sys, time
+import hashlib, json, os, pathlib, signal, subprocess, sys, time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import config as settings
@@ -46,61 +45,6 @@ def step(run, label, args, setup):
     steps_file(run).write_text(json.dumps(steps, indent=1))
     print(f"{time.strftime('%H:%M:%S', time.localtime(began))} {label}\n  look at: {shot}")
     return shot
-
-
-def color(shot, area):
-    """Average (red, green, blue) of a small area of a screenshot."""
-    x, y, w, h = area
-    out = shot.with_suffix(".bmp")
-    subprocess.run(["sips", "-c", str(h), str(w), "--cropOffset", str(y), str(x), "-s", "format", "bmp", str(shot), "--out", str(out)], capture_output=True, check=True)
-    data = out.read_bytes()
-    out.unlink()
-    start, bits = struct.unpack_from("<I", data, 10)[0], struct.unpack_from("<H", data, 28)[0]
-    size = bits // 8
-    row = (w * size + 3) // 4 * 4
-    pixels = [data[start + r * row + c * size:][:3] for r in range(h) for c in range(w)]
-    return tuple(sum(p[i] for p in pixels) // len(pixels) for i in (2, 1, 0))
-
-
-def control_center():
-    """Returns the Control Center positions for this device, which differ by model and iOS version."""
-    places = CONFIG.get("controlCenter") or {}
-    sizes = dict(open=4, airplane=2, close=2, airplaneArea=4, wifiArea=4)
-    wrong = [k for k, n in sizes.items() if not isinstance(places.get(k), list) or len(places[k]) != n]
-    if wrong:
-        die(f"controlCenter.{', controlCenter.'.join(wrong)} not set in .claude/{settings.NAME}.local.json. "
-            f"Offline scenarios need them: run /{settings.NAME}:setup and ask for Control Center calibration")
-    return places
-
-
-def network_state(shot, places):
-    """Returns (airplane mode on, Wi-Fi on), read from the orange and blue of the two Control Center buttons."""
-    r, g, b = color(shot, places["airplaneArea"])
-    airplane = r > 180 and r - b > 80
-    r, g, b = color(shot, places["wifiArea"])
-    return airplane, b > 180 and b - r > 80
-
-
-def network(run, offline, setup):
-    places = control_center()
-    text = lambda values: [str(v) for v in values]
-    wanted = (True, False) if offline else (False, True)
-    name = "on" if offline else "off"
-    shot = step(run, "Open Control Center", ["swipe", *text(places["open"]), "--duration", "0.4"], setup)
-    if network_state(shot, places)[0] != offline:
-        shot = step(run, f"Turn airplane mode {name}", ["tap", *text(places["airplane"])], setup)
-    state = network_state(shot, places)
-    for _ in range(4):
-        if state == wanted:
-            break
-        time.sleep(2)
-        shot = run / "network-check.png"
-        device_use("screenshot", str(shot))
-        state = network_state(shot, places)
-    step(run, "Close Control Center", ["tap", *text(places["close"])], setup)
-    if state != wanted:
-        die(f"wanted airplane/Wi-Fi {wanted}, Control Center shows {state}. Look at {shot}")
-    print("OFFLINE confirmed" if offline else "ONLINE confirmed")
 
 
 def start(run):
@@ -155,7 +99,7 @@ def main():
     args = sys.argv[1:]
     if args == ["fingerprint"]:
         return fingerprint()
-    if len(args) < 2 or args[0] not in ("start", "step", "offline", "online", "stop"):
+    if len(args) < 2 or args[0] not in ("start", "step", "stop"):
         sys.exit(__doc__)
     CONFIG.update(settings.load())
     run = pathlib.Path(args[1]).resolve()
@@ -166,12 +110,10 @@ def main():
         start(run)
     elif args[0] == "stop":
         stop(run)
-    elif args[0] == "step":
+    else:
         if cut == len(args) or len(args) < 5:
             sys.exit(__doc__)
         step(run, args[2], args[cut + 1:], setup)
-    else:
-        network(run, args[0] == "offline", setup)
 
 
 main()

@@ -10,7 +10,7 @@ Ask Claude to "verify this on my iPhone" and it will:
 4. report each scenario as Pass, Fail or Blocked, with the step, screenshot and log lines behind it;
 5. optionally record an evidence video per scenario, under 10 MB, ready to attach to a ticket or pull request.
 
-True offline scenarios are covered: it switches airplane mode on the device and confirms it in Control Center.
+Scenarios are not limited to the app: Claude can use anything on the device a person could reach by hand, such as Control Center for a real offline test, Settings, or a deep link.
 
 ## Evidence modes
 
@@ -56,14 +56,11 @@ If adding a marketplace fails with "Could not read from remote repository", your
 
 ## Set up a project
 
-Run `/ios-device-verify:setup` in the project. It writes two files:
+Run `/ios-device-verify:setup` in the project. It finds the app's bundle id and scheme, then asks you which device to use, whether you want evidence, and where to save it. Nothing has a default you did not choose.
 
-- `.claude/ios-device-verify.json`, the app profile (bundle id, scheme, which log lines to show). Commit it so the team shares it.
-- `.claude/ios-device-verify.local.json`, your device and evidence settings. Keep it out of git.
+**The plugin adds nothing to your repository.** Settings are saved in `~/.config/ios-device-verify/projects/`, one file per project, so there is no file to commit and no ignore rule to add. [`examples/project.json`](examples/project.json) shows every key.
 
-The setup skill asks you for the evidence mode and the folder evidence is saved in; nothing is written to a folder you did not choose.
-
-[`examples/`](examples) has a filled copy of each. Offline scenarios also need a one-time Control Center calibration, which the setup skill walks through.
+A team that wants to share the app part (bundle id, scheme, log filters) can commit an optional `.claude/ios-device-verify.json`; personal settings still win.
 
 ## Use
 

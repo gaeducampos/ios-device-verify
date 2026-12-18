@@ -1,15 +1,21 @@
-"""Finds the project and loads its two ios-device-verify files.
+"""Finds the project and loads its ios-device-verify settings.
 
-  .claude/ios-device-verify.json         the app: bundle id, scheme, log filters. Shared with the team.
-  .claude/ios-device-verify.local.json   the developer's device and evidence settings. Not committed.
+Settings live outside the project, so the plugin adds no files to a repository:
 
-As a command: config.py get <key>   prints one value, for shell scripts.
+  ~/.config/ios-device-verify/projects/<project>.json   everything: the app, the device, evidence
+
+A team that wants to share the app part can commit .claude/ios-device-verify.json in the project.
+It is optional and read first; values in the personal file win.
+
+As a command:
+  config.py path        prints the personal file for this project
+  config.py get <key>   prints one value, for shell scripts
 """
-import json, os, pathlib, subprocess, sys
+import json, os, pathlib, re, subprocess, sys
 
 NAME = "ios-device-verify"
+HOME = pathlib.Path(os.environ.get("IOS_DEVICE_VERIFY_HOME", "~/.config/ios-device-verify")).expanduser()
 BIN = pathlib.Path(os.environ.get("IOS_DEVICE_VERIFY_BIN", "~/Library/Caches/ios-device-verify/bin")).expanduser()
-DEFAULT_EVIDENCE = dict(mode="off", maxBytes=10_000_000)
 MODES = ("off", "video", "video+logs")
 
 
@@ -18,7 +24,7 @@ def die(message):
 
 
 def project_root():
-    """The folder that holds .claude/ios-device-verify.json: $IOS_DEVICE_VERIFY_PROJECT, else the nearest one above here."""
+    """$IOS_DEVICE_VERIFY_PROJECT, else the nearest folder with a shared profile, else the git root, else here."""
     named = os.environ.get("IOS_DEVICE_VERIFY_PROJECT")
     if named:
         return pathlib.Path(named).expanduser().resolve()
@@ -27,12 +33,14 @@ def project_root():
         if (folder / ".claude" / f"{NAME}.json").exists():
             return folder
     top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
-    return pathlib.Path(top.stdout.strip()) if top.returncode == 0 else here
+    return pathlib.Path(top.stdout.strip()).resolve() if top.returncode == 0 else here
 
 
-def read(path, what):
-    if not path.exists():
-        die(f"{path} is missing ({what}). Run the plugin's setup skill: /{NAME}:setup")
+def personal_file(root):
+    return HOME / "projects" / (re.sub(r"[^A-Za-z0-9]+", "-", str(root)).strip("-") + ".json")
+
+
+def read(path):
     try:
         return json.loads(path.read_text())
     except json.JSONDecodeError as error:
@@ -40,29 +48,35 @@ def read(path, what):
 
 
 def load():
-    """Returns the profile and the personal file as one dictionary; personal values win."""
+    """Returns the optional shared profile and the personal file as one dictionary; personal values win."""
     root = project_root()
-    config = read(root / ".claude" / f"{NAME}.json", "the app profile")
-    config.update(read(root / ".claude" / f"{NAME}.local.json", "your device"))
+    shared, personal = root / ".claude" / f"{NAME}.json", personal_file(root)
+    if not personal.exists():
+        die(f"this project is not set up yet ({personal} is missing). Run /{NAME}:setup")
+    config = read(shared) if shared.exists() else {}
+    config.update(read(personal))
     config["root"] = str(root)
     for key in ("bundleId", "udid", "deviceName"):
         if not config.get(key):
-            die(f"'{key}' is not set. Run /{NAME}:setup")
-    evidence = {**DEFAULT_EVIDENCE, **config.get("evidence", {})}
+            die(f"'{key}' is not set in {personal}. Run /{NAME}:setup")
+    evidence = {"mode": "off", "maxBytes": 10_000_000, **config.get("evidence", {})}
     if evidence["mode"] not in MODES:
         die(f"evidence.mode must be one of {', '.join(MODES)}")
     if evidence["mode"] != "off" and not evidence.get("root"):
-        die(f"evidence.root is not set in .claude/{NAME}.local.json. The developer chooses where evidence goes: run /{NAME}:setup")
+        die(f"evidence.root is not set in {personal}. The developer chooses where evidence goes: run /{NAME}:setup")
     config["evidence"] = evidence
     return config
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] != "get":
+    if sys.argv[1:] == ["path"]:
+        print(personal_file(project_root()))
+    elif len(sys.argv) == 3 and sys.argv[1] == "get":
+        value = load()
+        for part in sys.argv[2].split("."):
+            value = value.get(part) if isinstance(value, dict) else None
+        if value is None:
+            sys.exit(1)
+        print(value if isinstance(value, str) else json.dumps(value))
+    else:
         sys.exit(__doc__)
-    value = load()
-    for part in sys.argv[2].split("."):
-        value = value.get(part) if isinstance(value, dict) else None
-    if value is None:
-        sys.exit(1)
-    print(value if isinstance(value, str) else json.dumps(value))

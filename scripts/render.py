@@ -4,7 +4,7 @@
   render.py <run> --ref <ticket id or short name> --name <scenario> [--mode video|video+logs]
             [--launch <launchSessionReference> | --console <file>] [--from-launch] [--focus <name>]
 
---mode defaults to evidence.mode in .claude/ios-device-verify.local.json.
+--mode defaults to evidence.mode in the project's settings (config.py path).
 video        the device and the action labels. Needs no log.
 video+logs   adds a panel with the app's log lines beside the device, and saves the full log as text.
              The log is the last unfiltered GetConsoleOutput result for --launch, read from this project's
@@ -186,9 +186,9 @@ def main():
     evidence, logs = config["evidence"], config.get("logs", {})
     mode = options.mode or evidence["mode"]
     if mode == "off":
-        sys.exit("Evidence is off (evidence.mode in the personal file). Pass --mode video or --mode video+logs to render anyway")
+        sys.exit("Evidence is off (evidence.mode in the project's settings). Pass --mode video or --mode video+logs to render anyway")
     if not evidence.get("root"):
-        sys.exit("evidence.root is not set in the personal file. The developer chooses where evidence goes: run /ios-device-verify:setup")
+        sys.exit("evidence.root is not set in the project's settings. The developer chooses where evidence goes: run /ios-device-verify:setup")
     with_logs = mode == "video+logs"
     if with_logs and not (options.launch or options.console):
         sys.exit("video+logs needs the log: pass --launch <launchSessionReference> or --console <file>")

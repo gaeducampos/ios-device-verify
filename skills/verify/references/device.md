@@ -1,6 +1,6 @@
 # The device and its tools
 
-App-specific positions and flows belong in the project's `notes` file, not here.
+App-specific positions and flows belong in the `notes` file the settings name, not here.
 
 ## Finding where to tap
 
@@ -16,18 +16,18 @@ Useful forms: `tap X Y`, `swipe X1 Y1 X2 Y2`, `type "text"`, `key return`, `butt
 ## Failures that look like success
 
 - **"Tapped", but nothing happened.** Opening the screen capture drops device-use's connection and it doesn't notice. `device.py start` and `stop` reconnect for this reason. At any other time: `device-use daemon stop`, then retry.
-- **The status bar is not real while recording.** It can show 9:41, a full battery and a Wi-Fi icon in airplane mode. Control Center is the proof, which is why `device.py offline` keeps it in the video.
-- **Airplane mode can leave Wi-Fi on**, if Wi-Fi was turned back on during an earlier flight. `device.py offline` then reports BLOCKED: tap Wi-Fi in Control Center and run it again.
+- **The status bar is not real while recording.** It can show 9:41, a full battery and a Wi-Fi icon in airplane mode. Control Center is the proof of the network state, so keep the step that opens it in the video.
+- **Airplane mode can leave Wi-Fi on**, if Wi-Fi was turned back on during an earlier flight. Check both buttons in Control Center before calling the device offline.
 - **A pulsing status-bar pill** (recording, call, location) keeps `wait-for-stable-screen` from settling. Give it a `--region` that leaves the status bar out.
 - **A proxy is not offline.** An app that watches the network path still sees a connection through Proxyman or Charles; they only simulate an unreachable server. Use airplane mode for offline scenarios.
 
 ## Logs
 
 - `GetConsoleOutput` needs the workspace identifier and the `launchSessionReference` from the latest `RunProject`.
-- System lines such as `nw_…`, `[connection]` and media-remote errors also appear in healthy runs. Judge the app by its own lines; the profile's `logs.include` says which those are.
+- System lines such as `nw_…`, `[connection]` and media-remote errors also appear in healthy runs. Judge the app by its own lines; the settings' `logs.include` says which those are.
 - Opening Control Center sends the app to the background and back, which can trigger its refresh or sync. Offline, the resulting failures are expected.
-- The video shows the lines the profile keeps, shortened. The `.logs.txt` file has everything.
-- `render.py` hides tokens, passwords, signed-URL parameters and email addresses, plus the profile's `logs.redact` patterns, in the video and the text file.
+- The video shows the lines the settings keep, shortened. The `.logs.txt` file has everything.
+- `render.py` hides tokens, passwords, signed-URL parameters and email addresses, plus the settings' `logs.redact` patterns, in the video and the text file.
 
 ## The app won't launch after a branch switch
 

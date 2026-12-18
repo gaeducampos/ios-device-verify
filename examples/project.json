@@ -1,0 +1,48 @@
+{
+  "deviceName": "My iPhone",
+  "udid": "00000000-0000000000000000",
+  "destination": "My iPhone",
+  "evidence": {
+    "mode": "video+logs",
+    "root": "~/Documents/evidence/my-app",
+    "maxBytes": 10000000
+  },
+  "appName": "My App",
+  "bundleId": "com.example.myapp",
+  "scheme": "MyApp",
+  "notes": "~/.config/ios-device-verify/projects/my-app.notes.md",
+  "logs": {
+    "include": [
+      "\\[MyApp\\]"
+    ],
+    "exclude": [
+      "heartbeat"
+    ],
+    "strip": [
+      "\\[MyApp\\] ",
+      "https://api\\.example\\.com"
+    ],
+    "redact": [
+      "user-\\d{6,}"
+    ],
+    "kinds": {
+      "error": "<-- ERROR",
+      "net": "Connection status changed",
+      "screen": "Screen event"
+    },
+    "focus": {
+      "player": {
+        "pattern": "\\[player\\.(?P<category>\\w+)\\.(?P<site>[^\\]]*)\\] ?(?P<text>.*)$",
+        "compact": [
+          [
+            "(\\d+\\.\\d{2})\\d+",
+            "\\1"
+          ]
+        ],
+        "keep": [
+          "Connection status changed"
+        ]
+      }
+    }
+  }
+}
