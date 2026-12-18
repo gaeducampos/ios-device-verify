@@ -5,7 +5,7 @@ description: First-time setup of ios-device-verify for a project — records the
 
 # Set up device verification for this project
 
-Settings live in one file outside the project, so nothing is added to the repository and no ignore file is touched. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/config.py path`, run from the project, prints where it goes. `${CLAUDE_PLUGIN_ROOT}/examples/project.json` is a filled example.
+Settings live in one file outside the project, so nothing is added to the repository and no ignore file is touched. `python3 ${CLAUDE_PLUGIN_ROOT}/skills/device-verify/scripts/config.py path`, run from the project, prints where it goes. `${CLAUDE_PLUGIN_ROOT}/skills/device-verify/assets/templates/settings.json` is a filled example.
 
 Find in the project what the project can tell you. Everything else is the developer's decision: ask, and write only what they answer. When the file already exists, show its values and ask which to change.
 
@@ -45,7 +45,7 @@ Offer this only when the mode is `video+logs`; without it every log line is show
 
 ## 5. Confirm
 
-`bash ${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh` from the project must exit 0. The first run compiles three small Swift tools into `~/Library/Caches/ios-device-verify/bin`. Relay each `FAIL` line with what the developer has to do.
+`bash ${CLAUDE_PLUGIN_ROOT}/skills/device-verify/scripts/setup.sh` from the project must exit 0. The first run compiles three small Swift tools into `~/Library/Caches/ios-device-verify/bin`. Relay each `FAIL` line with what the developer has to do.
 
 ## Sharing with a team
 

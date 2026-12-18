@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- New structure: a `/ios-device-verify:verify-device` command, and a self-contained `device-verify` skill with one rule per file, on-demand references, its scripts and a settings template.
+- The skill is renamed from `verify` to `device-verify`.
+- A structural audit script and a CI workflow.
+
 ## 0.2.0
 
 - Settings moved out of the project to `~/.config/ios-device-verify/projects/`. The plugin no longer writes files into a repository or asks to change an ignore file. A committed `.claude/ios-device-verify.json` remains an optional way to share the app part.

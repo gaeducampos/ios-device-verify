@@ -58,17 +58,41 @@ If adding a marketplace fails with "Could not read from remote repository", your
 
 Run `/ios-device-verify:setup` in the project. It finds the app's bundle id and scheme, then asks you which device to use, whether you want evidence, and where to save it. Nothing has a default you did not choose.
 
-**The plugin adds nothing to your repository.** Settings are saved in `~/.config/ios-device-verify/projects/`, one file per project, so there is no file to commit and no ignore rule to add. [`examples/project.json`](examples/project.json) shows every key.
+**The plugin adds nothing to your repository.** Settings are saved in `~/.config/ios-device-verify/projects/`, one file per project, so there is no file to commit and no ignore rule to add. [`settings.json`](skills/device-verify/assets/templates/settings.json) shows every key.
 
 A team that wants to share the app part (bundle id, scheme, log filters) can commit an optional `.claude/ios-device-verify.json`; personal settings still win.
 
 ## Use
 
 ```text
-/ios-device-verify:verify PROJ-123 the new download button
+/ios-device-verify:verify-device PROJ-123 the new download button
 ```
 
-or just ask Claude to verify the change on the device. It never starts on its own after a code change.
+Add `off`, `video` or `video+logs` to choose the evidence mode for one run. You can also just ask Claude to verify the change on the device. It never starts on its own after a code change.
+
+## What's inside
+
+```
+commands/verify-device.md     the entry point
+skills/device-verify/
+  SKILL.md                    the phases, and tables pointing to everything below
+  rules/                      one rule per file: the rule, a wrong and a right example, why it matters
+  references/                 tool facts, loaded when needed
+  scripts/                    device driver, recorder, renderer, setup check
+  assets/templates/           an example settings file
+skills/setup/SKILL.md         first-time setup for a project
+scripts/audit.py              the structural check CI runs
+```
+
+| Rule | What it enforces |
+|---|---|
+| `pre-setup-gates` | tools, device and settings are checked first; a failed check stops the run |
+| `pre-scenario-approval` | you see the scenario list once and approve it before the device is touched |
+| `run-check-every-screenshot` | every step is confirmed on a screenshot; "Tapped" proves nothing |
+| `run-device-state` | device changes are confirmed where they show, and put back at the end |
+| `out-results` | Pass, Fail or Blocked, each with its proof |
+| `out-evidence` | videos are recorded only after everything passed, one clean take per scenario |
+| `safe-boundaries` | no passwords, no code fixes, nothing written to your repository |
 
 ## What it does and does not do
 
@@ -83,6 +107,10 @@ or just ask Claude to verify the change on the device. It never starts on its ow
 Xcode builds, installs and launches the app and returns its console output. `device-use` sends touches and takes screenshots over the same channel Xcode's Device Hub uses; nothing is installed on the device. The recorder captures the device's screen and sound through AVFoundation, and the renderer draws the log panel and compresses the result with AVFoundation as well, so there is no ffmpeg dependency. Three small Swift tools compile on first use into `~/Library/Caches/ios-device-verify/bin`.
 
 The `video+logs` mode reads the console output from the current Claude Code session's transcript, because the Xcode plugin returns it to the conversation and not to a file. If a Claude Code update changes that layout, save the output as JSON and pass it with `render.py --console`.
+
+## Development
+
+`python3 scripts/audit.py` checks manifests, frontmatter, the rule index and every file a skill points to. CI runs it on each push. `claude plugin validate . --strict` checks the plugin manifest.
 
 ## Licence
 

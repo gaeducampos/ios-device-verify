@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Structural audit
+        run: python3 scripts/audit.py
+      - name: Script syntax
+        run: |
+          python3 -m py_compile skills/device-verify/scripts/*.py
+          bash -n skills/device-verify/scripts/setup.sh
