@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- Tuist and XcodeGen projects: the setup check now fails when the generated project is missing, older than its manifest, or missing a newly added source file, and names the generate command. Synced folders and Swift packages are understood.
+- Setup records the `workspace` to open, and every Xcode call targets it. `project.py schemes` lists only the schemes that run an app, and `project.py bundle-id` reads the bundle id in the configuration the scheme runs, not always Debug.
+- The setup check compares the saved bundle id with the one the saved scheme installs now, and fails when they differ.
+- README: a table of project layouts, with what the plugin does and what the developer does in each.
+- Two fixture apps and a test script, run by a new macOS CI job.
+
 ## 0.4.0
 
 - Evidence is no longer a saved setting. Every verification run asks whether to keep evidence (none, video, video with logs) and in which folder, offering the folder chosen last time. Setup stores only the app and the device.
