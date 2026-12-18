@@ -3,7 +3,7 @@ description: Verify a change on the connected iPhone or iPad, with optional evid
 argument-hint: "[ticket id or short name] [what to verify] [off|video|video+logs]"
 ---
 
-# /verify-device
+# /ios-device-verify:verify
 
 Verify on the physical device: **$ARGUMENTS**
 

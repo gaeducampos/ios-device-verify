@@ -43,12 +43,12 @@ for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
     for mentioned in sorted(set(re.findall(r"`((?:rules|references|assets|scripts)/[\w./-]+\.\w+)`", text))):
         if not (folder / mentioned).exists():
             problems.append(f"{skill.relative_to(ROOT)}: mentions {mentioned}, which does not exist")
-    rules = sorted(p.name for p in (folder / "rules").glob("*.md") if p.name != "_sections.md") if (folder / "rules").is_dir() else []
+    rules = sorted(p.name for p in (folder / "rules").glob("*.md") if p.name != "index.md") if (folder / "rules").is_dir() else []
     if rules:
-        index = (folder / "rules/_sections.md").read_text()
+        index = (folder / "rules/index.md").read_text()
         listed = sorted(re.findall(r"^- `([\w-]+\.md)`", index, re.M))
         if listed != rules:
-            problems.append(f"{folder.relative_to(ROOT)}/rules/_sections.md lists {listed}, the folder has {rules}")
+            problems.append(f"{folder.relative_to(ROOT)}/rules/index.md lists {listed}, the folder has {rules}")
         for name in rules:
             need(folder / "rules" / name, ["title", "impact"])
             if f"rules/{name}" not in text:

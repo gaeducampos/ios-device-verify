@@ -61,7 +61,7 @@ Only when every scenario passed and evidence is on. Follow `rules/out-evidence.m
 
 ## Rules
 
-Apply every rule. Each file states the rule, a wrong and a right example, and why it matters.
+Apply every rule; `rules/index.md` lists them by section. Each file states the rule, a wrong and a right example, and why it matters.
 
 | Rule | File | Impact |
 |---|---|---|

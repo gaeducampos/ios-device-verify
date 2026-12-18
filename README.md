@@ -65,7 +65,7 @@ A team that wants to share the app part (bundle id, scheme, log filters) can com
 ## Use
 
 ```text
-/ios-device-verify:verify-device PROJ-123 the new download button
+/ios-device-verify:verify PROJ-123 the new download button
 ```
 
 Add `off`, `video` or `video+logs` to choose the evidence mode for one run. You can also just ask Claude to verify the change on the device. It never starts on its own after a code change.
@@ -73,10 +73,10 @@ Add `off`, `video` or `video+logs` to choose the evidence mode for one run. You 
 ## What's inside
 
 ```
-commands/verify-device.md     the entry point
+commands/verify.md            the entry point: /ios-device-verify:verify
 skills/device-verify/
   SKILL.md                    the phases, and tables pointing to everything below
-  rules/                      one rule per file: the rule, a wrong and a right example, why it matters
+  rules/                      one rule per file (index.md lists them): the rule, a wrong and a right example, why it matters
   references/                 tool facts, loaded when needed
   scripts/                    device driver, recorder, renderer, setup check
   assets/templates/           an example settings file

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- The command is now `/ios-device-verify:verify`, so the command and the `device-verify` skill no longer look like two different things.
+- `rules/index.md` replaces `rules/_sections.md` (kebab-case file names throughout), and the scripts folder has its own README.
+
 ## 0.3.0
 
 - New structure: a `/ios-device-verify:verify-device` command, and a self-contained `device-verify` skill with one rule per file, on-demand references, its scripts and a settings template.
