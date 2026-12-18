@@ -47,6 +47,8 @@ Then, in a Claude Code session:
 
 Add the `swift-device-use` marketplace first: Claude Code installs a dependency only from a marketplace you have already added.
 
+If adding a marketplace fails with "Could not read from remote repository", your Mac has no SSH key set up for GitHub. Use the full address instead: `/plugin marketplace add https://github.com/Mx-Iris/swift-device-use.git` and `/plugin marketplace add https://github.com/gaeducampos/ios-device-verify.git`.
+
 ## Set up a project
 
 Run `/ios-device-verify:setup` in the project. It writes two files:
